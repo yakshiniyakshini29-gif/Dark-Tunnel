@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040507" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>DARK TUNNEL (G0247)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Atmospheric Menu Canvas Background -->
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Game Viewport -->
+    <div id="game-container" class="hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Damage / Fear Vignette Overlay -->
+      <div id="fear-vignette"></div>
+
+      <!-- In-Game HUD -->
+      <div id="hud">
+        <!-- Top Left: Vitals & Inventory -->
+        <div class="hud-top-left">
+          <div class="vital-row">
+            <span class="vital-label" title="Health">HP</span>
+            <div class="bar-track"><div id="hp-bar" class="bar-fill hp"></div></div>
+            <span id="hp-text" class="vital-val">100</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label" title="Flashlight Battery">BAT</span>
+            <div class="bar-track"><div id="bat-bar" class="bar-fill bat"></div></div>
+            <span id="bat-text" class="vital-val">100%</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label" title="Stamina">STA</span>
+            <div class="bar-track"><div id="sta-bar" class="bar-fill sta"></div></div>
+            <span id="sta-text" class="vital-val">100</span>
+          </div>
+          <div id="inventory-strip" class="inventory-strip"></div>
+        </div>
+
+        <!-- Top Center: Level & Objective -->
+        <div class="hud-top-center">
+          <div id="hud-level-name" class="hud-level-name">LEVEL 1 // THE ENTRANCE</div>
+          <div id="hud-objective" class="hud-objective">Find the Maintenance Key and reach the exit gate</div>
+        </div>
+
+        <!-- Top Right: Sound Detection Meter & Pause -->
+        <div class="hud-top-right">
+          <div class="sound-meter-box" title="Noise & Threat Detection">
+            <div class="sound-waves">
+              <span class="wave-dot" id="noise-dot-1"></span>
+              <span class="wave-dot" id="noise-dot-2"></span>
+              <span class="wave-dot" id="noise-dot-3"></span>
+            </div>
+            <span id="sound-status-text" class="sound-status">QUIET</span>
+          </div>
+          <button id="btn-pause" class="hud-icon-btn" aria-label="Pause Game" title="Pause (Esc / P)">
+            <span>❚❚</span>
+          </button>
+        </div>
+
+        <!-- Center Status Prompts / Toast -->
+        <div id="toast-banner" class="toast-banner hidden"></div>
+        <div id="hiding-indicator" class="hiding-indicator hidden">HIDING IN SHADOWS — STAY QUIET</div>
+        <div id="interact-prompt" class="interact-prompt hidden">[E] INTERACT</div>
+
+        <!-- Mobile Touchscreen Controls -->
+        <div id="mobile-controls">
+          <!-- Bottom Left: Virtual Joystick -->
+          <div id="joystick-zone" class="joystick-zone" aria-label="Movement Joystick">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+            <span class="control-hint-label">MOVE / SNEAK</span>
+          </div>
+
+          <!-- Bottom Right: Action Cluster -->
+          <div id="action-cluster" class="action-cluster">
+            <button id="btn-sound" class="action-btn btn-sound" aria-label="Sound Detection">
+              <span class="btn-icon">◎</span>
+              <span class="btn-lbl">LISTEN</span>
+            </button>
+            <button id="btn-hide" class="action-btn btn-hide" aria-label="Hide">
+              <span class="btn-icon">▣</span>
+              <span class="btn-lbl">HIDE</span>
+            </button>
+            <button id="btn-interact" class="action-btn btn-interact" aria-label="Interact">
+              <span class="btn-icon">✦</span>
+              <span class="btn-lbl">USE</span>
+            </button>
+            <button id="btn-sprint" class="action-btn btn-sprint" aria-label="Sprint">
+              <span class="btn-icon">»</span>
+              <span class="btn-lbl">RUN</span>
+            </button>
+            <button id="btn-flashlight" class="action-btn btn-flashlight active" aria-label="Flashlight Toggle">
+              <span class="btn-icon">☀</span>
+              <span class="btn-lbl">LIGHT</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="ui-screen active">
+      <div class="menu-panel">
+        <div class="sector-tag">FACILITY SUB-SECTOR // G0247</div>
+        <h1 class="game-title">DARK TUNNEL</h1>
+        <p class="game-subtitle">LISTEN IN THE DARK. DO NOT LET IT HEAR YOU.</p>
+
+        <div class="menu-buttons">
+          <button id="menu-continue" class="horror-btn primary hidden">CONTINUE</button>
+          <button id="menu-new-game" class="horror-btn primary">NEW GAME</button>
+          <button id="menu-levels" class="horror-btn">LEVEL SELECTION</button>
+          <button id="menu-how-to" class="horror-btn">HOW TO PLAY</button>
+          <button id="menu-achievements" class="horror-btn">ARCHIVES &amp; MEDALS</button>
+          <button id="menu-settings" class="horror-btn">SETTINGS</button>
+        </div>
+
+        <div class="menu-footer">
+          <button id="menu-fullscreen" class="tiny-link-btn">⛶ FULLSCREEN</button>
+          <span class="divider">•</span>
+          <span class="headphone-tip">🎧 HEADPHONES RECOMMENDED FOR 3D AUDIO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION -->
+    <section id="screen-levels" class="ui-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2>LEVEL SELECTION</h2>
+          <button class="close-btn" data-back="screen-menu">✕</button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="ui-screen">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>SETTINGS</h2>
+          <button class="close-btn" data-back="screen-menu" id="settings-back-btn">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <label for="set-master-vol">Master Volume</label>
+            <input type="range" id="set-master-vol" min="0" max="100" value="85" />
+          </div>
+          <div class="setting-item">
+            <label for="set-sfx-vol">SFX &amp; Monster Volume</label>
+            <input type="range" id="set-sfx-vol" min="0" max="100" value="90" />
+          </div>
+          <div class="setting-item">
+            <label for="set-amb-vol">Ambience &amp; Whispers</label>
+            <input type="range" id="set-amb-vol" min="0" max="100" value="80" />
+          </div>
+          <div class="setting-item">
+            <label for="set-gfx">Graphics Quality</label>
+            <select id="set-gfx">
+              <option value="low">Low (Battery Saver / Older Mobile)</option>
+              <option value="medium" selected>Medium (Balanced Mobile)</option>
+              <option value="high">High (Full Fog &amp; Particles)</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="set-sensitivity">Joystick Sensitivity</label>
+            <input type="range" id="set-sensitivity" min="60" max="150" value="100" />
+          </div>
+          <div class="setting-item toggle-row">
+            <label for="set-vibration">Mobile Vibration Alerts</label>
+            <input type="checkbox" id="set-vibration" checked />
+          </div>
+          <div class="setting-item toggle-row">
+            <label for="set-touch-ui">Show Touch Controls</label>
+            <select id="set-touch-ui">
+              <option value="auto" selected>Auto (Touch Devices)</option>
+              <option value="always">Always Show</option>
+              <option value="off">Hide (Keyboard/Mouse)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screen-howto" class="ui-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2>SURVIVAL MANUAL // G0247</h2>
+          <button class="close-btn" data-back="screen-menu">✕</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-card">
+            <h3>☀ FLASHLIGHT</h3>
+            <p>Reveals dark corridors and traps. Battery drains continuously when ON and flickers below 22%. Turn it OFF to conceal yourself from the creature.</p>
+          </div>
+          <div class="howto-card">
+            <h3>◎ SOUND DETECTION</h3>
+            <p>Hold or toggle <strong>LISTEN</strong> to amplify distant footsteps, monster breathing, and water drips, and visualize directional sound arcs through walls.</p>
+          </div>
+          <div class="howto-card">
+            <h3>▣ STEALTH &amp; HIDING</h3>
+            <p>Sprinting and splashing through puddles alert nearby threats. Move gently to sneak, or press <strong>HIDE</strong> near lockers and dark alcoves.</p>
+          </div>
+          <div class="howto-card">
+            <h3>⌨ CONTROLS</h3>
+            <p><strong>Mobile:</strong> Left thumb joystick to move/sneak; right buttons for Light, Listen, Interact, Hide, and Sprint.<br>
+            <strong>Desktop:</strong> WASD/Arrows move • Mouse aims • F Light • Space/Q Listen • E Interact • H/C Hide • Shift Sprint • P Pause.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVES & ACHIEVEMENTS -->
+    <section id="screen-achievements" class="ui-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2>ARCHIVES &amp; ACHIEVEMENTS</h2>
+          <button class="close-btn" data-back="screen-menu">✕</button>
+        </div>
+        <div class="tabs-row">
+          <button class="tab-btn active" data-tab="tab-ach">ACHIEVEMENTS</button>
+          <button class="tab-btn" data-tab="tab-notes">COLLECTED NOTES</button>
+        </div>
+        <div id="tab-ach" class="tab-content active"></div>
+        <div id="tab-notes" class="tab-content"></div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="screen-pause" class="ui-screen overlay-dark">
+      <div class="modal-card narrow">
+        <h2>PAUSED</h2>
+        <p id="pause-level-info" class="muted-text"></p>
+        <div class="menu-buttons">
+          <button id="pause-resume" class="horror-btn primary">RESUME</button>
+          <button id="pause-restart" class="horror-btn">RESTART LEVEL</button>
+          <button id="pause-settings" class="horror-btn">SETTINGS</button>
+          <button id="pause-menu" class="horror-btn danger">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTE READER OVERLAY -->
+    <section id="screen-note" class="ui-screen overlay-dark">
+      <div class="modal-card note-paper">
+        <div class="modal-header">
+          <h2 id="note-title">LOG ENTRY</h2>
+          <button id="note-close" class="close-btn">✕</button>
+        </div>
+        <div id="note-body" class="note-body"></div>
+        <button id="note-continue" class="horror-btn primary">CLOSE NOTE</button>
+      </div>
+    </section>
+
+    <!-- ENVIRONMENTAL PUZZLE OVERLAY -->
+    <section id="screen-puzzle" class="ui-screen overlay-dark">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="puzzle-title">CIRCUIT PANEL</h2>
+          <button id="puzzle-close" class="close-btn">✕</button>
+        </div>
+        <p id="puzzle-desc" class="muted-text"></p>
+        <div id="puzzle-body" class="puzzle-body"></div>
+      </div>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="screen-gameover" class="ui-screen overlay-blood">
+      <div class="modal-card narrow">
+        <div class="sector-tag red">SIGNAL LOST</div>
+        <h2 class="gameover-title">CONSUMED BY THE DARK</h2>
+        <p id="gameover-reason" class="muted-text">The creature found you in Sector G0247.</p>
+        <div class="menu-buttons">
+          <button id="gameover-checkpoint" class="horror-btn primary">RETRY FROM CHECKPOINT</button>
+          <button id="gameover-restart" class="horror-btn">RESTART LEVEL</button>
+          <button id="gameover-menu" class="horror-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE / VICTORY -->
+    <section id="screen-victory" class="ui-screen overlay-dark">
+      <div class="modal-card">
+        <div id="victory-tag" class="sector-tag">SECTOR CLEARED</div>
+        <h2 id="victory-title">ESCAPE SUCCESSFUL</h2>
+        <p id="victory-subtitle" class="muted-text"></p>
+        <div id="victory-stats" class="stats-grid"></div>
+        <div class="menu-buttons">
+          <button id="victory-next" class="horror-btn primary">NEXT LEVEL</button>
+          <button id="victory-restart" class="horror-btn">RESTART</button>
+          <button id="victory-menu" class="horror-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
